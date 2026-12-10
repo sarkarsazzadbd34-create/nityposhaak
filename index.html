@@ -207,6 +207,61 @@ const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxTLsNUYBeZTDH3
   .add-btn:active{transform:scale(.98)}
   .add-btn.added{background:var(--gold);color:var(--gold-ink)}
 
+  /* ── সরাসরি পণ্য (?product= লিংক) ──────── */
+  .spotlight{
+    background:var(--surface);
+    border:2px solid var(--gold);
+    border-radius:18px;overflow:hidden;
+    box-shadow:var(--shadow);
+    margin:0 0 1.4rem;
+  }
+  .spotlight[hidden]{display:none}
+  .spotlight-in{
+    display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);
+  }
+  @media (max-width:640px){ .spotlight-in{grid-template-columns:1fr} }
+  .spotlight img{
+    width:100%;height:100%;min-height:280px;max-height:520px;
+    object-fit:cover;display:block;background:var(--surface-2);
+  }
+  @media (max-width:640px){ .spotlight img{max-height:380px} }
+  .spotlight-body{
+    padding:1.2rem 1.25rem 1.35rem;
+    display:flex;flex-direction:column;gap:.65rem;
+  }
+  .spotlight-body h2{
+    font-family:"Noto Serif Bengali",serif;
+    font-size:1.55rem;line-height:1.3;margin:0;font-weight:800;
+  }
+  .spotlight .price{font-size:1.6rem}
+  .spotlight .spot-note{margin:0;color:var(--ink-soft);font-size:.98rem}
+  .spot-qty{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+  .spot-qty .qlabel{font-size:.92rem;font-weight:600;color:var(--ink-soft);margin-right:.15rem}
+  .spot-qty button{
+    width:2.6rem;height:2.6rem;min-height:2.6rem;border-radius:10px;
+    border:1.5px solid var(--green);background:transparent;color:var(--ink);
+    font-size:1.15rem;font-weight:700;cursor:pointer;
+  }
+  .spot-qty b{min-width:1.6rem;text-align:center;font-size:1.1rem}
+  .spot-qty .spot-total{margin-left:auto;font-weight:700;font-size:1.08rem;color:var(--green-dark)}
+  @media (prefers-color-scheme: dark){ .spot-qty .spot-total{color:var(--gold-bright)} }
+  .spot-actions{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.35rem}
+  .spot-actions .add-btn{margin-top:0;flex:1 1 150px}
+  .spot-buy{
+    flex:1 1 150px;
+    background:linear-gradient(180deg,var(--gold-bright),var(--gold));
+    color:var(--gold-ink);border:2px solid #8a6d14;border-radius:12px;
+    font-weight:700;font-size:1rem;padding:.7rem;cursor:pointer;min-height:3rem;
+  }
+  .spot-buy:active{transform:scale(.98)}
+  .spot-all{
+    align-self:flex-start;background:none;border:none;cursor:pointer;
+    color:var(--green-dark);font-weight:700;font-size:.98rem;
+    padding:.35rem 0;min-height:2.75rem;text-decoration:underline;text-underline-offset:3px;
+  }
+  @media (prefers-color-scheme: dark){ .spot-all{color:var(--gold-bright)} }
+  .card.focused{outline:3px solid var(--green);outline-offset:3px}
+
   footer{
     border-top:2px solid var(--gold);
     background:var(--header);color:var(--header-ink);
@@ -340,6 +395,8 @@ const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxTLsNUYBeZTDH3
 </header>
 
 <main>
+  <section class="spotlight" id="spotlight" hidden aria-label="আপনার বেছে নেওয়া পণ্য"></section>
+
   <div class="intro">
     <h2>আজকের পোশাকের সম্ভার</h2>
     <p>পছন্দের পোশাকের সাইজ বেছে কার্টে যোগ করুন, তারপর নাম, ফোন নম্বর আর ঠিকানা দিলেই অর্ডার হয়ে যাবে।</p>
@@ -391,10 +448,10 @@ var chosenSize = {}; PRODUCTS.forEach(function(p){ chosenSize[p.id] = p.sizes[Ma
 var grid = document.getElementById("grid");
 var toast = document.getElementById("toast");
 var toastTimer = null;
-function showToast(msg){
+function showToast(msg, ms){
   toast.textContent = msg; toast.classList.add("show");
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(function(){ toast.classList.remove("show"); }, 2200);
+  toastTimer = setTimeout(function(){ toast.classList.remove("show"); }, ms || 2200);
 }
 
 function renderProducts(filter){
@@ -402,6 +459,7 @@ function renderProducts(filter){
   PRODUCTS.filter(function(p){ return filter==="all" || p.cat===filter; }).forEach(function(p){
     var card = document.createElement("article");
     card.className = "card";
+    card.id = "product-" + p.id;
     var sizesHtml = p.sizes.map(function(s){
       return '<button type="button" data-size="'+s+'" class="'+(chosenSize[p.id]===s?"sel":"")+'" aria-label="সাইজ '+s+'">'+s+'</button>';
     }).join("");
@@ -561,8 +619,112 @@ function placeOrder(ev){
   }
 }
 
+/* ── সরাসরি পণ্যের লিংক: ?product=নম্বর ──────
+   যেমন দোকানের লিংকের শেষে ?product=1 যোগ করলে
+   সরাসরি ১ নম্বর পণ্যটা বড় করে খুলবে। */
+var spotlight = document.getElementById("spotlight");
+var spotQty = 1;
+
+function addToCartQty(p, size, qty){
+  var key = p.id + "|" + size;
+  if(!cart[key]) cart[key] = { id:p.id, size:size, qty:0 };
+  cart[key].qty += qty;
+  updateCount();
+}
+
+function renderSpotlight(p){
+  spotQty = 1;
+  var sizesHtml = p.sizes.map(function(s){
+    return '<button type="button" data-size="'+s+'" class="'+(chosenSize[p.id]===s?"sel":"")+'" aria-label="সাইজ '+s+'">'+s+'</button>';
+  }).join("");
+  spotlight.innerHTML =
+    '<div class="spotlight-in">' +
+      '<img src="'+p.img+'" alt="'+p.alt+'" />' +
+      '<div class="spotlight-body">' +
+        '<span class="chip">'+(p.cat==="men"?"ছেলেদের":"মেয়েদের")+'</span>' +
+        '<h2>'+p.name+'</h2>' +
+        '<div class="price">৳ '+bn(p.price)+' <small>/ প্রতি পিস</small></div>' +
+        '<p class="spot-note">সাইজ আর কয় পিস নেবেন বেছে নিন, তারপর কার্টে যোগ করুন অথবা সরাসরি অর্ডার করুন।</p>' +
+        '<div class="size-label">সাইজ বাছুন:</div>' +
+        '<div class="sizes" id="spotSizes">'+sizesHtml+'</div>' +
+        '<div class="spot-qty">' +
+          '<span class="qlabel">কয় পিস:</span>' +
+          '<button type="button" id="spotMinus" aria-label="একটা কমান">−</button>' +
+          '<b id="spotQtyNum">'+bn(spotQty)+'</b>' +
+          '<button type="button" id="spotPlus" aria-label="একটা বাড়ান">+</button>' +
+          '<span class="spot-total" id="spotTotal">মোট: ৳ '+bn(p.price)+'</span>' +
+        '</div>' +
+        '<div class="spot-actions">' +
+          '<button type="button" class="add-btn" id="spotAdd">কার্টে যোগ করুন</button>' +
+          '<button type="button" class="spot-buy" id="spotBuy">এখনই অর্ডার করুন</button>' +
+        '</div>' +
+        '<button type="button" class="spot-all" id="spotAll">সব পণ্য দেখুন ↓</button>' +
+      '</div>' +
+    '</div>';
+  spotlight.hidden = false;
+
+  function refreshSpot(){
+    document.getElementById("spotQtyNum").textContent = bn(spotQty);
+    document.getElementById("spotTotal").textContent = "মোট: ৳ " + bn(p.price * spotQty);
+  }
+  spotlight.querySelectorAll("#spotSizes button").forEach(function(b){
+    b.addEventListener("click", function(){
+      chosenSize[p.id] = b.getAttribute("data-size");
+      spotlight.querySelectorAll("#spotSizes button").forEach(function(x){ x.classList.toggle("sel", x===b); });
+      renderProducts(currentFilter());
+      markFocusedCard(p.id);
+    });
+  });
+  document.getElementById("spotMinus").addEventListener("click", function(){
+    if(spotQty > 1){ spotQty--; refreshSpot(); }
+  });
+  document.getElementById("spotPlus").addEventListener("click", function(){
+    spotQty++; refreshSpot();
+  });
+  document.getElementById("spotAdd").addEventListener("click", function(){
+    addToCartQty(p, chosenSize[p.id], spotQty);
+    showToast(p.name + " (সাইজ " + chosenSize[p.id] + ") × " + bn(spotQty) + " কার্টে যোগ হয়েছে");
+  });
+  document.getElementById("spotBuy").addEventListener("click", function(){
+    addToCartQty(p, chosenSize[p.id], spotQty);
+    openCart();
+  });
+  document.getElementById("spotAll").addEventListener("click", function(){
+    spotlight.hidden = true;
+    try{ history.replaceState(null, "", window.location.pathname + window.location.hash); }catch(e){}
+    document.getElementById("grid").scrollIntoView({ behavior:"smooth", block:"start" });
+  });
+}
+
+function currentFilter(){
+  var active = document.querySelector(".filters button.active");
+  return active ? active.getAttribute("data-filter") : "all";
+}
+function markFocusedCard(id){
+  var el = document.getElementById("product-" + id);
+  if(el) el.classList.add("focused");
+}
+
+function openProductFromLink(){
+  var raw = null;
+  try{ raw = new URLSearchParams(window.location.search).get("product"); }catch(e){}
+  if(raw === null || raw === "") return;
+  /* বাংলা সংখ্যা (যেমন ১) দিলেও চলবে */
+  var en = String(raw).replace(/[০-৯]/g, function(d){ return "০১২৩৪৫৬৭৮৯".indexOf(d); });
+  var pid = parseInt(en, 10);
+  var p = PRODUCTS.find(function(x){ return x.id === pid; });
+  if(!p){
+    showToast("দুঃখিত, এই পণ্যটি পাওয়া যায়নি — নিচে সব পণ্য দেখুন।", 3600);
+    return;
+  }
+  renderSpotlight(p);
+  document.title = p.name + " — নিত্যপোশাক";
+  markFocusedCard(p.id);
+}
+
 renderProducts("all");
 updateCount();
+openProductFromLink();
 </script>
 </body>
 </html>
