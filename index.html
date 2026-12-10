@@ -725,6 +725,26 @@ function openProductFromLink(){
 renderProducts("all");
 updateCount();
 openProductFromLink();
+
+/* ── পণ্য products.json থেকে নেওয়া ──────────
+   অ্যাডমিনে বদলানো পণ্য এই ফাইলেই থাকে।
+   ফাইল না পেলে উপরের পুরনো পণ্যই দেখাবে,
+   তাই দোকান কখনো খালি হবে না। */
+try{
+  fetch("products.json", { cache: "no-store" }).then(function(r){
+    if(!r.ok){ return null; }
+    return r.json();
+  }).then(function(list){
+    if(!list || !list.length){ return; }
+    list = list.filter(function(p){ return p && p.id && p.name && p.price && p.img && p.sizes && p.sizes.length; });
+    if(!list.length){ return; }
+    PRODUCTS = list;
+    chosenSize = {};
+    PRODUCTS.forEach(function(p){ chosenSize[p.id] = p.sizes[Math.min(1, p.sizes.length - 1)]; });
+    renderProducts(currentFilter());
+    openProductFromLink();
+  }).catch(function(){});
+}catch(e){}
 </script>
 </body>
 </html>

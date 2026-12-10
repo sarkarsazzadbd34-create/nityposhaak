@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<meta name="robots" content="noindex, nofollow" />
+<title>নিত্যপোশাক অ্যাডমিন — শুধু দোকানদারের জন্য</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Hind Siliguri",system-ui,sans-serif;background:#edf3e2;color:#1d2b1a}
+  .wrap{max-width:720px;margin:0 auto;padding:16px 14px 120px}
+  header{text-align:center;padding:10px 0 4px}
+  h1{font-size:28px;margin:6px 0 2px}
+  .sub{color:#5a6b52;font-size:16px}
+  .card{background:#fffdf4;border:1px solid #e3d9b8;border-radius:18px;padding:18px;margin-top:16px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+  .big-btn{display:block;width:100%;border:0;border-radius:16px;padding:18px 14px;font-size:20px;font-weight:700;font-family:inherit;cursor:pointer;margin-top:12px}
+  .green{background:#1e7a34;color:#fff}
+  .gold{background:#d8b24a;color:#231a00}
+  .white{background:#fff;border:2px solid #1e7a34;color:#1e7a34}
+  .grey{background:#eef1e6;color:#33402e}
+  .big-btn:disabled{opacity:.55;cursor:wait}
+  input,select{width:100%;font-size:19px;font-family:inherit;padding:14px;border:2px solid #c9d4b8;border-radius:14px;background:#fff;margin-top:6px}
+  label{font-size:17px;font-weight:700;display:block;margin-top:14px}
+  .hint{font-size:15px;color:#5a6b52;margin-top:6px;line-height:1.6}
+  .msg{font-size:17px;font-weight:700;padding:14px;border-radius:14px;margin-top:14px;display:none;line-height:1.6}
+  .msg.err{display:block;background:#fdecea;color:#7a1f1f}
+  .msg.ok{display:block;background:#e6f4e8;color:#14521f}
+  .msg.info{display:block;background:#eef1e6;color:#33402e}
+  .steps{font-size:17px;line-height:1.9;margin:10px 0}
+  .steps b{color:#14521f}
+  .pimg{width:100%;border-radius:14px;display:block;cursor:pointer}
+  .cat-row{display:flex;gap:10px;margin-top:8px}
+  .cat-row button{flex:1;padding:16px 8px;font-size:19px;font-weight:700;font-family:inherit;border-radius:14px;border:2px solid #c9d4b8;background:#fff;cursor:pointer}
+  .cat-row button.sel{background:#1e7a34;color:#fff;border-color:#1e7a34}
+  .prod{margin-top:18px}
+  .prod h2{font-size:22px;margin:0 0 4px}
+  .prod .no{color:#5a6b52;font-size:16px}
+  .savebar{position:fixed;left:0;right:0;bottom:0;background:#fffdf4;border-top:2px solid #d8b24a;padding:12px 14px}
+  .savebar .in{max-width:720px;margin:0 auto}
+  .hidden{display:none !important}
+  .toprow{display:flex;gap:10px}
+  .toprow a,.toprow button{flex:1;text-align:center;text-decoration:none}
+  .lock-emoji{font-size:52px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>নিত্যপোশাক অ্যাডমিন</h1>
+    <div class="sub">শুধু দোকানদার ঢুকতে পারবেন</div>
+  </header>
+
+  <!-- তালা দেওয়া পাতা : চাবি ছাড়া কিছু দেখা যাবে না -->
+  <div class="card" id="lockScreen">
+    <div style="text-align:center"><div class="lock-emoji">🔒</div>
+    <p style="font-size:19px;line-height:1.7;margin:8px 0">এই পাতায় ঢুকতে <b>গোপন চাবি</b> লাগবে।<br/>চাবি ছাড়া কেউ পণ্য দেখতে বা বদলাতে পারবে না।</p></div>
+    <label for="keyInput">গোপন চাবি লিখুন</label>
+    <input id="keyInput" type="password" placeholder="চাবিটা এখানে বসান" autocomplete="off" />
+    <button class="big-btn green" id="unlockBtn" type="button">অ্যাডমিন খুলুন</button>
+    <button class="big-btn white" id="howBtn" type="button">চাবি বানানোর নিয়ম দেখুন</button>
+    <div class="card hidden" id="howBox" style="background:#f6efdb">
+      <b style="font-size:19px">চাবি বানানো — একবারই করতে হবে</b>
+      <div class="steps">
+        <b>১.</b> নিচের বোতামে চাপ দিয়ে GitHub-এ যান।<br/>
+        <b>২.</b> <b>Generate new token</b> চাপ দিন, তারপর <b>Fine-grained token</b> বেছে নিন।<br/>
+        <b>৩.</b> নামের ঘরে লিখুন: <b>নিত্যপোশাক অ্যাডমিন</b><br/>
+        <b>৪.</b> <b>Only select repositories</b> বেছে নিয়ে <b>nityposhaak</b> বেছে নিন।<br/>
+        <b>৫.</b> নিচে <b>Contents</b>-এর পাশে <b>Read and write</b> বেছে নিন।<br/>
+        <b>৬.</b> <b>Generate token</b> চাপ দিন। যে লম্বা চাবিটা আসবে, সেটা কপি করে এখানে বসান।<br/>
+        <b>৭.</b> এরপর থেকে চাবিটা আপনার ফোনেই থাকবে, আর লিখতে হবে না।
+      </div>
+      <a class="big-btn gold" style="text-decoration:none;text-align:center" href="https://github.com/settings/tokens?type=beta" target="_blank" rel="noopener">GitHub-এ গিয়ে চাবি বানান</a>
+      <p class="hint">চাবিটা কাউকে দেবেন না, কাউকে পাঠাবেন না — এমনকি আমাকেও না। চাবিটা শুধু আপনার ফোনে থাকে, আর কোথাও যায় না।</p>
+    </div>
+    <div class="msg info" id="lockMsg"></div>
+    <p class="hint">দোকান দেখতে চাইলে নিচের বোতামে চাপ দিন — দোকান সবার জন্য খোলা, অ্যাডমিন শুধু আপনার জন্য।</p>
+    <a class="big-btn grey" style="text-decoration:none;text-align:center" href="./">দোকান দেখুন</a>
+  </div>
+
+  <!-- এডিটর : শুধু তালা খুললে দেখা যাবে -->
+  <div id="editorScreen" class="hidden">
+    <div class="toprow">
+      <a class="big-btn grey" style="margin-top:0" href="./">দোকান দেখুন</a>
+      <button class="big-btn white" style="margin-top:0" id="logoutBtn" type="button">বের হন</button>
+    </div>
+    <div class="msg info" id="editMsg">পণ্য আসছে… একটু অপেক্ষা করুন।</div>
+    <div id="productList"></div>
+    <div class="card">
+      <b style="font-size:19px">সব শেষ?</b>
+      <p class="hint">নিচের বড় বোতামে চাপ দিলেই দোকানে চলে যাবে। দোকানে আসতে ১–২ মিনিট লাগতে পারে, তারপর দোকানটা আবার খুলে দেখবেন।</p>
+      <button class="big-btn white" id="reloadBtn" type="button">আগের মতো করুন</button>
+    </div>
+  </div>
+</div>
+
+<div class="savebar hidden" id="saveBar">
+  <div class="in">
+    <button class="big-btn green" style="margin-top:0" id="saveBtn" type="button">সেভ করুন — দোকানে পাঠান</button>
+  </div>
+</div>
+
+<script>
+var OWNER = "sarkarsazzadbd34-create";
+var REPO = "nityposhaak";
+var FILE = "products.json";
+var KEY_NAME = "nityposhaak_admin_key";
+var products = [];
+var token = "";
+
+function $(id){ return document.getElementById(id); }
+function showMsg(id, text, kind){
+  var el = $(id); el.textContent = text; el.className = "msg " + (kind || "info");
+}
+function b64encode(str){
+  return btoa(unescape(encodeURIComponent(str)));
+}
+function api(path, method, body){
+  return fetch("https://api.github.com" + path, {
+    method: method || "GET",
+    headers: { "Authorization": "Bearer " + token, "Accept": "application/vnd.github+json" },
+    body: body ? JSON.stringify(body) : undefined
+  });
+}
+
+function unlock(key){
+  token = (key || "").trim();
+  if(!token){ showMsg("lockMsg", "চাবিটা লিখুন, তারপর খুলুন।", "err"); return; }
+  var btn = $("unlockBtn"); btn.disabled = true; btn.textContent = "দেখা হচ্ছে…";
+  showMsg("lockMsg", "চাবি ঠিক আছে কিনা দেখা হচ্ছে…", "info");
+  api("/repos/" + OWNER + "/" + REPO + "/contents/" + FILE).then(function(r){
+    if(r.status === 401 || r.status === 403){ throw new Error("wrongkey"); }
+    if(!r.ok){ throw new Error("net"); }
+    return r.json();
+  }).then(function(){
+    try{ localStorage.setItem(KEY_NAME, token); }catch(e){}
+    openEditor();
+  }).catch(function(err){
+    btn.disabled = false; btn.textContent = "অ্যাডমিন খুলুন";
+    if(err && err.message === "wrongkey"){
+      showMsg("lockMsg", "চাবিটা ভুল হয়েছে। আবার দেখে বসান।", "err");
+    } else {
+      showMsg("lockMsg", "ইন্টারনেটে সমস্যা হচ্ছে। একটু পরে আবার চেষ্টা করুন।", "err");
+    }
+  });
+}
+
+function openEditor(){
+  $("lockScreen").classList.add("hidden");
+  $("editorScreen").classList.remove("hidden");
+  $("saveBar").classList.remove("hidden");
+  loadProducts();
+}
+
+function loadProducts(){
+  showMsg("editMsg", "পণ্য আসছে… একটু অপেক্ষা করুন।", "info");
+  fetch("products.json", { cache: "no-store" }).then(function(r){
+    if(!r.ok){ throw new Error("load"); }
+    return r.json();
+  }).then(function(list){
+    if(!Array.isArray(list) || !list.length){ throw new Error("load"); }
+    products = list;
+    renderProducts();
+    showMsg("editMsg", "পণ্য এসে গেছে। যা বদলাতে চান, বদলে নিচের বড় বোতামে চাপ দিন।", "ok");
+  }).catch(function(){
+    showMsg("editMsg", "পণ্য আসছে না। ইন্টারনেট দেখে আবার খুলুন।", "err");
+  });
+}
+
+function renderProducts(){
+  var list = $("productList"); list.innerHTML = "";
+  products.forEach(function(p, i){
+    var card = document.createElement("div");
+    card.className = "card prod";
+    var sizesText = (p.sizes || []).join(", ");
+    card.innerHTML =
+      '<div class="no">পণ্য ' + (i + 1) + ' নম্বর</div>' +
+      '<h2>' + escapeHtml(p.name || "") + '</h2>' +
+      '<img class="pimg" id="img-' + p.id + '" src="' + (p.img || "") + '" alt="" />' +
+      '<button class="big-btn gold" type="button" data-photo="' + i + '">ছবি বদলান</button>' +
+      '<input type="file" accept="image/*" class="hidden" id="file-' + i + '" />' +
+      '<label>নাম</label>' +
+      '<input type="text" id="name-' + i + '" value="' + escapeAttr(p.name || "") + '" />' +
+      '<label>দাম (টাকা)</label>' +
+      '<input type="number" inputmode="numeric" min="0" step="1" id="price-' + i + '" value="' + (p.price || 0) + '" />' +
+      '<label>সাইজ</label>' +
+      '<input type="text" id="sizes-' + i + '" value="' + escapeAttr(sizesText) + '" />' +
+      '<div class="hint">সাইজ কমা দিয়ে লিখুন। যেমন: S, M, L, XL</div>' +
+      '<label>কার জন্য</label>' +
+      '<div class="cat-row">' +
+        '<button type="button" data-cat="men" data-i="' + i + '" class="' + (p.cat === "men" ? "sel" : "") + '">ছেলেদের</button>' +
+        '<button type="button" data-cat="women" data-i="' + i + '" class="' + (p.cat === "women" ? "sel" : "") + '">মেয়েদের</button>' +
+      '</div>';
+    list.appendChild(card);
+  });
+
+  list.querySelectorAll("[data-photo]").forEach(function(b){
+    b.addEventListener("click", function(){ $("file-" + b.getAttribute("data-photo")).click(); });
+  });
+  list.querySelectorAll("input[type=file]").forEach(function(inp){
+    inp.addEventListener("change", function(){ changePhoto(inp); });
+  });
+  list.querySelectorAll("[data-cat]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var i = parseInt(b.getAttribute("data-i"), 10);
+      products[i].cat = b.getAttribute("data-cat");
+      var row = b.parentElement;
+      row.querySelectorAll("button").forEach(function(x){ x.classList.toggle("sel", x === b); });
+    });
+  });
+}
+
+function escapeHtml(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function escapeAttr(s){ return String(s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;"); }
+
+function changePhoto(inp){
+  var i = parseInt(inp.id.replace("file-", ""), 10);
+  var file = inp.files && inp.files[0];
+  if(!file){ return; }
+  var reader = new FileReader();
+  reader.onload = function(){
+    var img = new Image();
+    img.onload = function(){
+      var max = 900, w = img.width, h = img.height;
+      if(w > max || h > max){
+        var r = Math.min(max / w, max / h); w = Math.round(w * r); h = Math.round(h * r);
+      }
+      var c = document.createElement("canvas"); c.width = w; c.height = h;
+      c.getContext("2d").drawImage(img, 0, 0, w, h);
+      var data = c.toDataURL("image/jpeg", 0.82);
+      products[i].img = data; products[i].alt = products[i].name || "";
+      var el = $("img-" + products[i].id); if(el){ el.src = data; }
+      showMsg("editMsg", "ছবি বদলে গেছে। সেভ করতে নিচের বড় বোতামে চাপ দিন।", "ok");
+    };
+    img.onerror = function(){ showMsg("editMsg", "ছবিটা খুলছে না। অন্য ছবি দিন।", "err"); };
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function collect(){
+  products.forEach(function(p, i){
+    p.name = ($("name-" + i).value || "").trim();
+    var pr = parseInt(($("price-" + i).value || "0"), 10);
+    p.price = isNaN(pr) ? 0 : pr;
+    p.sizes = ($("sizes-" + i).value || "").split(",").map(function(s){ return s.trim(); }).filter(function(s){ return s; });
+    if(!p.alt){ p.alt = p.name; }
+  });
+  return products;
+}
+
+function saveAll(){
+  var btn = $("saveBtn"); btn.disabled = true; btn.textContent = "সেভ হচ্ছে…";
+  showMsg("editMsg", "সেভ হচ্ছে… একটু অপেক্ষা করুন।", "info");
+  var data = collect();
+  for(var i = 0; i < data.length; i++){
+    if(!data[i].name){ showMsg("editMsg", (i + 1) + " নম্বর পণ্যের নাম লিখুন।", "err"); btn.disabled = false; btn.textContent = "সেভ করুন — দোকানে পাঠান"; return; }
+    if(!data[i].price || data[i].price <= 0){ showMsg("editMsg", data[i].name + "-এর দাম ঠিক করে লিখুন।", "err"); btn.disabled = false; btn.textContent = "সেভ করুন — দোকানে পাঠান"; return; }
+  }
+  api("/repos/" + OWNER + "/" + REPO + "/contents/" + FILE).then(function(r){
+    if(r.status === 401 || r.status === 403){ throw new Error("wrongkey"); }
+    if(!r.ok){ throw new Error("net"); }
+    return r.json();
+  }).then(function(info){
+    return api("/repos/" + OWNER + "/" + REPO + "/contents/" + FILE, "PUT", {
+      message: "অ্যাডমিন থেকে পণ্য আপডেট",
+      content: b64encode(JSON.stringify(data, null, 1)),
+      sha: info.sha
+    });
+  }).then(function(r){
+    if(r.status === 401 || r.status === 403){ throw new Error("wrongkey"); }
+    if(r.status === 409){ throw new Error("changed"); }
+    if(!r.ok){ throw new Error("net"); }
+    return r.json();
+  }).then(function(){
+    showMsg("editMsg", "সেভ হয়েছে! দোকানে আসতে ১–২ মিনিট লাগবে। তারপর দোকান খুলে দেখুন।", "ok");
+    btn.disabled = false; btn.textContent = "সেভ করুন — দোকানে পাঠান";
+  }).catch(function(err){
+    btn.disabled = false; btn.textContent = "সেভ করুন — দোকানে পাঠান";
+    if(err && err.message === "wrongkey"){
+      showMsg("editMsg", "চাবিটা আর চলছে না। বের হয়ে আবার চাবি বসান।", "err");
+    } else if(err && err.message === "changed"){
+      showMsg("editMsg", "এর মধ্যে কিছু বদলে গেছে। আবার খুলে দেখে সেভ করুন।", "err");
+    } else {
+      showMsg("editMsg", "সেভ হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।", "err");
+    }
+  });
+}
+
+$("unlockBtn").addEventListener("click", function(){ unlock($("keyInput").value); });
+$("keyInput").addEventListener("keydown", function(e){ if(e.key === "Enter"){ unlock($("keyInput").value); } });
+$("howBtn").addEventListener("click", function(){
+  var box = $("howBox"); box.classList.toggle("hidden");
+  $("howBtn").textContent = box.classList.contains("hidden") ? "চাবি বানানোর নিয়ম দেখুন" : "নিয়ম লুকান";
+});
+$("logoutBtn").addEventListener("click", function(){
+  try{ localStorage.removeItem(KEY_NAME); }catch(e){}
+  token = ""; products = [];
+  location.reload();
+});
+$("reloadBtn").addEventListener("click", function(){ loadProducts(); });
+$("saveBtn").addEventListener("click", saveAll);
+
+/* আগে চাবি বসানো থাকলে নিজে থেকেই খুলবে */
+try{
+  var saved = localStorage.getItem(KEY_NAME);
+  if(saved){ unlock(saved); }
+}catch(e){}
+</script>
+</body>
+</html>
